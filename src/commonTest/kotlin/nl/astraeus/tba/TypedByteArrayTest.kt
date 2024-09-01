@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 class TypedByteArrayTest {
 
   class Person() : TypedByteArray(
-    BaseByteArrayDefinition(
+    ByteArrayDefinition(
       Type("name", DataType.STRING, 102),
       Type("age", DataType.BYTE),
       Type("length", DataType.SHORT),

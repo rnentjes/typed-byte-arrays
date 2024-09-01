@@ -9,8 +9,7 @@ enum class DataType(val size: Int) {
   DOUBLE(8),
   STRING(-1), // max length 65535
   CLOB(-1), // max length 2^32-1
-  BLOB(-1),
-  ARRAY(-1),
+  BLOB(-1), // max length 2^32-1
   ;
 }
 
@@ -24,22 +23,12 @@ class Type(
   },
 )
 
-interface ByteArrayDefinition {
-  val types: List<Type>
-  val size: Int
-}
-
-open class BaseByteArrayDefinition(
+open class ByteArrayDefinition(
   vararg types: Type,
-) : ByteArrayDefinition{
-  override val types: List<Type> = types.toList()
+) {
+  val types: List<Type> = types.toList()
 
-  override val size: Int by lazy {
+  val size: Int by lazy {
     this.types.sumOf { it.size }
   }
-}
-
-interface BinaryType {
-  val name: String
-  val typeId: Long
 }

@@ -3,18 +3,47 @@ package nl.astraeus.tba
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
-class ByteProperty(
+abstract class ByteArrayProperty<T>(
   val name: String
-) : ReadWriteProperty<TypedByteArray, Byte> {
+) : ReadWriteProperty<TypedByteArray, T> {
   var index: Int? = null
 
-  private fun getIndex(thisRef: TypedByteArray): Int {
+  protected fun getIndex(thisRef: TypedByteArray): Int {
     if (index == null) {
       index = thisRef.indexMap[name] ?: throw IllegalArgumentException("Property $name not found")
     }
     return index!!
   }
+}
 
+abstract class ByteArrayPropertyWithLength<T>(
+  name: String
+) : ByteArrayProperty<T>(name) {
+  var maxLength: Int? = null
+
+  protected fun getMaxLength(thisRef: TypedByteArray): Int {
+    if (maxLength == null) {
+      maxLength = thisRef.typeMap[name]!!.size - 2
+    }
+    return maxLength!!
+  }
+}
+
+class BooleanProperty(
+  name: String
+) : ByteArrayProperty<Boolean>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Boolean {
+    return thisRef.data[getIndex(thisRef)] != 0.toByte()
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Boolean) {
+    thisRef.data [getIndex(thisRef)] = if (value) { -1 } else { 0 }
+  }
+}
+
+class ByteProperty(
+  name: String
+) : ByteArrayProperty<Byte>(name) {
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Byte {
     return thisRef.data[getIndex(thisRef)]
   }
@@ -25,17 +54,8 @@ class ByteProperty(
 }
 
 class ShortProperty(
-  val name: String
-) : ReadWriteProperty<TypedByteArray, Short> {
-  var index: Int? = null
-
-  private fun getIndex(thisRef: TypedByteArray): Int {
-    if (index == null) {
-      index = thisRef.indexMap[name] ?: throw IllegalArgumentException("Property $name not found")
-    }
-    return index!!
-  }
-
+  name: String
+) : ByteArrayProperty<Short>(name) {
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Short {
     return thisRef.data.getShort(getIndex(thisRef))
   }
@@ -46,17 +66,8 @@ class ShortProperty(
 }
 
 class IntProperty(
-  val name: String
-) : ReadWriteProperty<TypedByteArray, Int> {
-  var index: Int? = null
-
-  private fun getIndex(thisRef: TypedByteArray): Int {
-    if (index == null) {
-      index = thisRef.indexMap[name] ?: throw IllegalArgumentException("Property $name not found")
-    }
-    return index!!
-  }
-
+  name: String
+) : ByteArrayProperty<Int>(name) {
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Int {
     return thisRef.data.getInt(getIndex(thisRef))
   }
@@ -66,18 +77,21 @@ class IntProperty(
   }
 }
 
-class LongProperty(
-  val name: String
-) : ReadWriteProperty<TypedByteArray, Long> {
-  var index: Int? = null
-
-  private fun getIndex(thisRef: TypedByteArray): Int {
-    if (index == null) {
-      index = thisRef.indexMap[name] ?: throw IllegalArgumentException("Property $name not found")
-    }
-    return index!!
+class FloatProperty(
+  name: String
+) : ByteArrayProperty<Float>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Float {
+    return thisRef.data.getFloat(getIndex(thisRef))
   }
 
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Float) {
+    thisRef.data.setFloat(getIndex(thisRef), value)
+  }
+}
+
+class LongProperty(
+  name: String
+) : ByteArrayProperty<Long>(name) {
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Long {
     return thisRef.data.getLong(getIndex(thisRef))
   }
@@ -87,26 +101,21 @@ class LongProperty(
   }
 }
 
+class DoubleProperty(
+  name: String
+) : ByteArrayProperty<Double>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Double {
+    return thisRef.data.getDouble(getIndex(thisRef))
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Double) {
+    thisRef.data.setDouble(getIndex(thisRef), value)
+  }
+}
+
 class StringProperty(
-  val name: String
-) : ReadWriteProperty<TypedByteArray, String> {
-  var index: Int? = null
-  var maxLength: Int? = null
-
-  private fun getIndex(thisRef: TypedByteArray): Int {
-    if (index == null) {
-      index = thisRef.indexMap[name] ?: throw IllegalArgumentException("Property $name not found")
-    }
-    return index!!
-  }
-
-  private fun getMaxLength(thisRef: TypedByteArray): Int {
-    if (maxLength == null) {
-      maxLength = thisRef.typeMap[name]!!.size - 2
-    }
-    return maxLength!!
-  }
-
+  name: String
+) : ByteArrayPropertyWithLength<String>(name) {
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): String {
     return thisRef.data.getString(getIndex(thisRef))
   }
@@ -116,8 +125,37 @@ class StringProperty(
   }
 }
 
+class ClobProperty(
+  name: String
+) : ByteArrayPropertyWithLength<String>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): String {
+    return thisRef.data.getClob(getIndex(thisRef))
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: String) {
+    thisRef.data.setClob(getIndex(thisRef), value, getMaxLength(thisRef))
+  }
+}
+
+class BlobProperty(
+  name: String
+) : ByteArrayPropertyWithLength<ByteArray>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): ByteArray {
+    return thisRef.data.getBlob(getIndex(thisRef))
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: ByteArray) {
+    thisRef.data.setBlob(getIndex(thisRef), value, getMaxLength(thisRef))
+  }
+}
+
+fun boolean(propertyName: String) = BooleanProperty(propertyName)
 fun byte(propertyName: String) = ByteProperty(propertyName)
 fun short(propertyName: String) = ShortProperty(propertyName)
 fun int(propertyName: String) = IntProperty(propertyName)
 fun long(propertyName: String) = LongProperty(propertyName)
+fun float(propertyName: String) = FloatProperty(propertyName)
+fun double(propertyName: String) = DoubleProperty(propertyName)
 fun string(propertyName: String) = StringProperty(propertyName)
+fun clob(propertyName: String) = ClobProperty(propertyName)
+fun blob(propertyName: String) = BlobProperty(propertyName)

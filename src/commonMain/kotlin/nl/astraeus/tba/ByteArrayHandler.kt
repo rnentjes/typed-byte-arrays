@@ -45,6 +45,25 @@ class MutableByteArrayHandler(
     return index + bytes.size + 2
   }
 
+  fun setClob(index: Int, value: String, maxLength: Int): Int {
+    val bytes = value.encodeToByteArray()
+    if (bytes.size > maxLength) {
+      throw IllegalArgumentException("String is too long")
+    }
+    this.setInt(index, bytes.size)
+    bytes.copyInto(buffer, index + 4)
+    return index + bytes.size + 4
+  }
+
+  fun setBlob(index: Int, bytes: ByteArray, maxLength: Int): Int {
+    if (bytes.size > maxLength) {
+      throw IllegalArgumentException("String is too long")
+    }
+    this.setInt(index, bytes.size)
+    bytes.copyInto(buffer, index + 4)
+    return index + bytes.size + 4
+  }
+
 }
 
 open class ByteArrayHandler(
@@ -102,6 +121,12 @@ open class ByteArrayHandler(
   fun getClob(index: Int): String {
     val length = getInt(index)
     val str = buffer.copyOfRange(index + 4, index + 4 + length).decodeToString()
+    return str
+  }
+
+  fun getBlob(index: Int): ByteArray {
+    val length = getInt(index)
+    val str = buffer.copyOfRange(index + 4, index + 4 + length)
     return str
   }
 

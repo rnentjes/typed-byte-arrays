@@ -9,7 +9,7 @@ class ExtendedByteArrayDefinition {
   open class MessageByteArray(
     vararg types: Type
   ) : TypedByteArray(
-    BaseByteArrayDefinition(
+    ByteArrayDefinition(
       Type("messageType", DataType.BYTE),
       Type("messageLength", DataType.SHORT),
       Type("message", DataType.STRING, 1024),
@@ -21,7 +21,7 @@ class ExtendedByteArrayDefinition {
     var message by string("message")
   }
 
-  class MessageBlaat() : MessageByteArray(
+  class PersonMessage() : MessageByteArray(
     Type("name", DataType.STRING, 10),
     Type("age", DataType.BYTE),
     Type("length", DataType.SHORT),
@@ -54,7 +54,7 @@ class ExtendedByteArrayDefinition {
   @Test
   fun testSimpleTypedByteArray() {
     val exception = assertFailsWith(IllegalArgumentException::class) {
-      MessageBlaat(
+      PersonMessage(
         12,
         123,
         "This is the message!",
@@ -64,7 +64,7 @@ class ExtendedByteArrayDefinition {
       )
     }
 
-    val msg = MessageBlaat(
+    val msg = PersonMessage(
       12,
       123,
       "This is the message!",
