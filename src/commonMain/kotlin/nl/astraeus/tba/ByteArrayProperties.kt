@@ -23,7 +23,10 @@ abstract class ByteArrayPropertyWithLength<T>(
 
   protected fun getMaxLength(thisRef: TypedByteArray): Int {
     if (maxLength == null) {
-      maxLength = thisRef.typeMap[name]!!.size - 2
+      val type = thisRef.typeMap[name] ?: throw IllegalArgumentException(
+        "Type $name not found in typemap in $thisRef"
+      )
+      maxLength = type.size
     }
     return maxLength!!
   }

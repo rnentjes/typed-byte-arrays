@@ -2,8 +2,12 @@ package nl.astraeus.tba
 
 class MutableByteArrayHandler(
   initialSize: Int = 1024,
-  buffer: ByteArray = ByteArray(initialSize)
+  buffer: SlicedByteArray = SlicedByteArray.wrap(ByteArray(initialSize), 0, initialSize),
 ) : ByteArrayHandler(initialSize, buffer) {
+
+  constructor(buffer: ByteArray, range: IntRange = buffer.indices) : this(
+    buffer = SlicedByteArray.wrap(buffer, range.first, range.last - range.first)
+  )
 
   operator fun set(index: Int, value: Byte) {
     buffer[index] = value
@@ -32,8 +36,8 @@ class MutableByteArrayHandler(
     buffer[index + 7] = (value and 0xff).toByte()
   }
 
-  fun setFloat(index: Int, value: Float) = buffer.setInt(index, value.toRawBits())
-  fun setDouble(index: Int, value: Double) = buffer.setLong(index, value.toRawBits())
+  fun setFloat(index: Int, value: Float) = setInt(index, value.toRawBits())
+  fun setDouble(index: Int, value: Double) = setLong(index, value.toRawBits())
 
   fun setString(index: Int, value: String, maxLength: Int): Int {
     val bytes = value.encodeToByteArray()
@@ -41,7 +45,7 @@ class MutableByteArrayHandler(
       throw IllegalArgumentException("String is too long")
     }
     this.setShort(index, bytes.size.toShort())
-    bytes.copyInto(buffer, index + 2)
+    bytes.copyInto(buffer.data, index + 2)
     return index + bytes.size + 2
   }
 
@@ -51,7 +55,7 @@ class MutableByteArrayHandler(
       throw IllegalArgumentException("String is too long")
     }
     this.setInt(index, bytes.size)
-    bytes.copyInto(buffer, index + 4)
+    bytes.copyInto(buffer.data, index + 4)
     return index + bytes.size + 4
   }
 
@@ -60,7 +64,7 @@ class MutableByteArrayHandler(
       throw IllegalArgumentException("String is too long")
     }
     this.setInt(index, bytes.size)
-    bytes.copyInto(buffer, index + 4)
+    bytes.copyInto(buffer.data, index + 4)
     return index + bytes.size + 4
   }
 
@@ -68,15 +72,11 @@ class MutableByteArrayHandler(
 
 open class ByteArrayHandler(
   size: Int = 1024,
-  var buffer: ByteArray = ByteArray(size),
-  val firstIndex: Int = 0,
-  val lastIndex: Int = buffer.size
+  var buffer: SlicedByteArray = SlicedByteArray.wrap(ByteArray(size), 0, size),
 ) {
 
-  constructor(buffer: ByteArray, range: IntRange) : this(
-    buffer = buffer,
-    firstIndex = range.first,
-    lastIndex = range.last
+  constructor(buffer: ByteArray, range: IntRange = buffer.indices) : this(
+    buffer = SlicedByteArray.wrap(buffer, range.first, range.last - range.first)
   )
 
   operator fun get(index: Int): Byte {
@@ -109,35 +109,34 @@ open class ByteArrayHandler(
       )
   }
 
-  fun getFloat(index: Int): Float = Float.fromBits(buffer.getInt(index))
-  fun getDouble(index: Int): Double = Double.fromBits(buffer.getLong(index))
+  fun getFloat(index: Int): Float = Float.fromBits(getInt(index))
+  fun getDouble(index: Int): Double = Double.fromBits(getLong(index))
 
   fun getString(index: Int): String {
     val length = getShort(index)
-    val str = buffer.copyOfRange(index + 2, index + 2 + length).decodeToString()
+    val str = buffer.data.copyOfRange(index + 2, index + 2 + length).decodeToString()
     return str
   }
 
   fun getClob(index: Int): String {
     val length = getInt(index)
-    val str = buffer.copyOfRange(index + 4, index + 4 + length).decodeToString()
+    val str = buffer.data.copyOfRange(index + 4, index + 4 + length).decodeToString()
     return str
   }
 
   fun getBlob(index: Int): ByteArray {
     val length = getInt(index)
-    val str = buffer.copyOfRange(index + 4, index + 4 + length)
+    val str = buffer.data.copyOfRange(index + 4, index + 4 + length)
     return str
   }
 
   fun slice(range: IntRange): ByteArrayHandler {
     return ByteArrayHandler(
-      buffer,
-      range
+      buffer = SlicedByteArray(this.buffer.data, range.first, range.last - range.first)
     )
   }
 
   fun asMutable(): MutableByteArrayHandler {
-    return MutableByteArrayHandler(buffer = buffer.copyOfRange(firstIndex, lastIndex))
+    return MutableByteArrayHandler(buffer = SlicedByteArray(buffer.data, 0, buffer.data.size))
   }
 }

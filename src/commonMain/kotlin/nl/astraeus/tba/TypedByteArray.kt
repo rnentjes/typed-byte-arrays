@@ -19,6 +19,8 @@ open class TypedByteArray(
     }
   }
 
+  constructor(vararg types: Type): this(ByteArrayDefinition(*types))
+
   constructor(data: ByteArray): this(ByteArrayDefinition()) {
     this.data = MutableByteArrayHandler(buffer = data)
   }

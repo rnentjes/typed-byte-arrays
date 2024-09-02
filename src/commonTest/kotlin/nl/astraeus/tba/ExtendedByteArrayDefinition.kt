@@ -9,12 +9,10 @@ class ExtendedByteArrayDefinition {
   open class MessageByteArray(
     vararg types: Type
   ) : TypedByteArray(
-    ByteArrayDefinition(
       Type("messageType", DataType.BYTE),
       Type("messageLength", DataType.SHORT),
       Type("message", DataType.STRING, 1024),
       *types,
-    )
   ) {
     var messageType by byte("messageType")
     var messageLength by short("messageLength")

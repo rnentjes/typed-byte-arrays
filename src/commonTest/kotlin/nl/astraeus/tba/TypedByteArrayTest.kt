@@ -6,11 +6,9 @@ import kotlin.test.assertEquals
 class TypedByteArrayTest {
 
   class Person() : TypedByteArray(
-    ByteArrayDefinition(
-      Type("name", DataType.STRING, 102),
+      Type("name", DataType.STRING, 100),
       Type("age", DataType.BYTE),
       Type("length", DataType.SHORT),
-    )
   ) {
     var name by string("name")
     var age by byte("age")
@@ -33,6 +31,7 @@ class TypedByteArrayTest {
 
     assertEquals(4, person.data.buffer[1])
     assertEquals(42, person.data.buffer[102])
+    assertEquals(180.toByte(), person.data.buffer[104])
 
     assertEquals("Test", person.name)
     assertEquals(42.toByte(), person.age)
@@ -42,7 +41,7 @@ class TypedByteArrayTest {
   @Test
   fun testToByteArrayAndBack() {
     val person = Person("Test", 42, 180)
-    val bytes: ByteArray = person.data.buffer
+    val bytes: ByteArray = person.data.buffer.data
 
     val person2 = Person(bytes)
 
