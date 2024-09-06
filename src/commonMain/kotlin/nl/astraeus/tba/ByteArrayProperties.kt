@@ -163,7 +163,8 @@ class BlobProperty(
   name: String
 ) : ByteArrayPropertyWithLength<SlicedByteArray>(name) {
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): SlicedByteArray {
-    return thisRef.data.getBlob(getIndex(thisRef))
+    val result = thisRef.data.getBlob(getIndex(thisRef), getMaxLength(thisRef))
+    return result
   }
 
   override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: SlicedByteArray) {

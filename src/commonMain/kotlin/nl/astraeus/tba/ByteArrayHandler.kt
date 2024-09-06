@@ -66,7 +66,7 @@ open class ByteArrayHandler(
 
   fun getClob(index: Int): String = buffer.getClob(index)
 
-  fun getBlob(index: Int): SlicedByteArray = buffer.getBlob(index)
+  fun getBlob(index: Int, length: Int): SlicedByteArray = buffer.getBlob(index, length)
 
   fun slice(range: IntRange): ByteArrayHandler {
     return ByteArrayHandler(
