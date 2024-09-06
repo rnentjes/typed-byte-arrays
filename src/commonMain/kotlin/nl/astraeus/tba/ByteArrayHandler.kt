@@ -13,61 +13,20 @@ class MutableByteArrayHandler(
     buffer[index] = value
   }
 
-  fun setShort(index: Int, value: Short) {
-    buffer[index] = (value.toInt() shr 8).toByte()
-    buffer[index + 1] = value.toByte()
-  }
+  fun setShort(index: Int, value: Short) = buffer.setShort(index, value)
 
-  fun setInt(index: Int, value: Int) {
-    buffer[index] = ((value shr 24) and 0xff).toByte()
-    buffer[index + 1] = ((value shr 16) and 0xff).toByte()
-    buffer[index + 2] = ((value shr 8) and 0xff).toByte()
-    buffer[index + 3] = (value and 0xff).toByte()
-  }
+  fun setInt(index: Int, value: Int) = buffer.setInt(index, value)
 
-  fun setLong(index: Int, value: Long) {
-    buffer[index] = ((value shr 56) and 0xff).toByte()
-    buffer[index + 1] = ((value shr 48) and 0xff).toByte()
-    buffer[index + 2] = ((value shr 40) and 0xff).toByte()
-    buffer[index + 3] = ((value shr 32) and 0xff).toByte()
-    buffer[index + 4] = ((value shr 24) and 0xff).toByte()
-    buffer[index + 5] = ((value shr 16) and 0xff).toByte()
-    buffer[index + 6] = ((value shr 8) and 0xff).toByte()
-    buffer[index + 7] = (value and 0xff).toByte()
-  }
+  fun setLong(index: Int, value: Long) = buffer.setLong(index, value)
 
-  fun setFloat(index: Int, value: Float) = setInt(index, value.toRawBits())
-  fun setDouble(index: Int, value: Double) = setLong(index, value.toRawBits())
+  fun setFloat(index: Int, value: Float) = buffer.setFloat(index, value)
+  fun setDouble(index: Int, value: Double) = buffer.setDouble(index, value)
 
-  fun setString(index: Int, value: String, maxLength: Int): Int {
-    val bytes = value.encodeToByteArray()
-    if (bytes.size > maxLength) {
-      throw IllegalArgumentException("String is too long")
-    }
-    this.setShort(index, bytes.size.toShort())
-    bytes.copyInto(buffer.data, index + 2)
-    return index + bytes.size + 2
-  }
+  fun setString(index: Int, value: String, maxLength: Int) = buffer.setString(index, value, maxLength)
 
-  fun setClob(index: Int, value: String, maxLength: Int): Int {
-    val bytes = value.encodeToByteArray()
-    if (bytes.size > maxLength) {
-      throw IllegalArgumentException("String is too long")
-    }
-    this.setInt(index, bytes.size)
-    bytes.copyInto(buffer.data, index + 4)
-    return index + bytes.size + 4
-  }
+  fun setClob(index: Int, value: String, maxLength: Int) = buffer.setClob(index, value, maxLength)
 
-  fun setBlob(index: Int, bytes: ByteArray, maxLength: Int): Int {
-    if (bytes.size > maxLength) {
-      throw IllegalArgumentException("String is too long")
-    }
-    this.setInt(index, bytes.size)
-    bytes.copyInto(buffer.data, index + 4)
-    return index + bytes.size + 4
-  }
-
+  fun setBlob(index: Int, bytes: SlicedByteArray, maxLength: Int) = buffer.setBlob(index, bytes, maxLength)
 }
 
 open class ByteArrayHandler(
@@ -83,18 +42,9 @@ open class ByteArrayHandler(
     return buffer[index]
   }
 
-  fun getShort(index: Int): Short {
-    return ((buffer[index].toInt() shl 8) or (buffer[index + 1].toInt() and 0xff)).toShort()
-  }
+  fun getShort(index: Int) = buffer.getShort(index)
 
-  fun getInt(index: Int): Int {
-    return (
-      (buffer[index].toInt() shl 24) or
-        ((buffer[index+1].toInt() shl 16) and 0xff0000) or
-        ((buffer[index+2].toInt() shl 8) and 0xff00) or
-        (buffer[index+3].toInt() and 0xff)
-      )
-  }
+  fun getInt(index: Int) = buffer.getInt(index)
 
   fun getLong(index: Int): Long {
     return (
@@ -109,26 +59,14 @@ open class ByteArrayHandler(
       )
   }
 
-  fun getFloat(index: Int): Float = Float.fromBits(getInt(index))
-  fun getDouble(index: Int): Double = Double.fromBits(getLong(index))
+  fun getFloat(index: Int): Float = buffer.getFloat(index)
+  fun getDouble(index: Int): Double = buffer.getDouble(index)
 
-  fun getString(index: Int): String {
-    val length = getShort(index)
-    val str = buffer.data.copyOfRange(index + 2, index + 2 + length).decodeToString()
-    return str
-  }
+  fun getString(index: Int) = buffer.getString(index)
 
-  fun getClob(index: Int): String {
-    val length = getInt(index)
-    val str = buffer.data.copyOfRange(index + 4, index + 4 + length).decodeToString()
-    return str
-  }
+  fun getClob(index: Int): String = buffer.getClob(index)
 
-  fun getBlob(index: Int): ByteArray {
-    val length = getInt(index)
-    val str = buffer.data.copyOfRange(index + 4, index + 4 + length)
-    return str
-  }
+  fun getBlob(index: Int): SlicedByteArray = buffer.getBlob(index)
 
   fun slice(range: IntRange): ByteArrayHandler {
     return ByteArrayHandler(

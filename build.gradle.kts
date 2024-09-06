@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "nl.astraeus"
-version = "0.1.0-SNAPSHOT"
+version = "0.1.1-SNAPSHOT"
 
 repositories {
     mavenCentral()
@@ -136,6 +136,32 @@ tasks.named<Task>("publishKotlinMultiplatformPublicationToMavenLocal") {
 tasks.named<Task>("publishKotlinMultiplatformPublicationToMavenLocal") {
     dependsOn(tasks.named<Task>("signJsPublication"))
 }
+
+
+tasks.named<Task>("publishJsPublicationToMavenLocalRepository") {
+    dependsOn(tasks.named<Task>("signJvmPublication"))
+}
+
+tasks.named<Task>("publishJvmPublicationToMavenLocalRepository") {
+    dependsOn(tasks.named<Task>("signJsPublication"))
+}
+
+tasks.named<Task>("publishJvmPublicationToMavenLocalRepository") {
+    dependsOn(tasks.named<Task>("signKotlinMultiplatformPublication"))
+}
+
+tasks.named<Task>("publishJsPublicationToMavenLocalRepository") {
+    dependsOn(tasks.named<Task>("signKotlinMultiplatformPublication"))
+}
+
+tasks.named<Task>("publishKotlinMultiplatformPublicationToMavenLocalRepository") {
+    dependsOn(tasks.named<Task>("signJvmPublication"))
+}
+
+tasks.named<Task>("publishKotlinMultiplatformPublicationToMavenLocalRepository") {
+    dependsOn(tasks.named<Task>("signJsPublication"))
+}
+
 
 tasks.named<Task>("publishJsPublicationToGiteaRepository") {
     dependsOn(tasks.named<Task>("signJvmPublication"))

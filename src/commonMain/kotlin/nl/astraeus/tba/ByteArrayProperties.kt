@@ -117,14 +117,33 @@ class DoubleProperty(
 }
 
 class StringProperty(
-  name: String
+  name: String,
 ) : ByteArrayPropertyWithLength<String>(name) {
+
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): String {
     return thisRef.data.getString(getIndex(thisRef))
   }
 
   override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: String) {
     thisRef.data.setString(getIndex(thisRef), value, getMaxLength(thisRef))
+  }
+}
+
+class CachedStringProperty(
+  name: String,
+) : ByteArrayPropertyWithLength<String>(name) {
+  var cachedValue: String? = null
+
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): String {
+    if (cachedValue == null) {
+      cachedValue = thisRef.data.getString(getIndex(thisRef))
+    }
+    return cachedValue!!
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: String) {
+    thisRef.data.setString(getIndex(thisRef), value, getMaxLength(thisRef))
+    cachedValue = value
   }
 }
 
@@ -142,12 +161,12 @@ class ClobProperty(
 
 class BlobProperty(
   name: String
-) : ByteArrayPropertyWithLength<ByteArray>(name) {
-  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): ByteArray {
+) : ByteArrayPropertyWithLength<SlicedByteArray>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): SlicedByteArray {
     return thisRef.data.getBlob(getIndex(thisRef))
   }
 
-  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: ByteArray) {
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: SlicedByteArray) {
     thisRef.data.setBlob(getIndex(thisRef), value, getMaxLength(thisRef))
   }
 }
@@ -160,5 +179,6 @@ fun long(propertyName: String) = LongProperty(propertyName)
 fun float(propertyName: String) = FloatProperty(propertyName)
 fun double(propertyName: String) = DoubleProperty(propertyName)
 fun string(propertyName: String) = StringProperty(propertyName)
+fun cachedString(propertyName: String) = CachedStringProperty(propertyName)
 fun clob(propertyName: String) = ClobProperty(propertyName)
 fun blob(propertyName: String) = BlobProperty(propertyName)

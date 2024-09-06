@@ -12,7 +12,8 @@ enum class DataType(
   DOUBLE(8),
   STRING(-1, 2), // max length 65535
   CLOB(-1, 4), // max length 2^32-1
-  BLOB(-1, 4), // max length 2^32-1
+  BLOB(-1, 4),
+  //SLICE(-1, 4) // max length 2^32-1
   ;
 }
 
