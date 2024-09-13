@@ -2,7 +2,7 @@ package nl.astraeus.tba
 
 open class TypedByteArray(
   val definition: ByteArrayDefinition,
-  var data: MutableByteArrayHandler = MutableByteArrayHandler(definition.size),
+  var data: MutableByteArrayHandler = MutableByteArrayHandler(SlicedByteArray(definition.size)),
 ) {
   val typeMap = mutableMapOf<String, Type>()
   val indexMap = mutableMapOf<String, Int>()
@@ -22,6 +22,7 @@ open class TypedByteArray(
   constructor(vararg types: Type): this(ByteArrayDefinition(*types))
 
   constructor(data: ByteArray): this(ByteArrayDefinition()) {
+    check(data.size == definition.size) { "Data size ${data.size} does not match definition size ${definition.size}" }
     this.data = MutableByteArrayHandler(buffer = data)
   }
 }

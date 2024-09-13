@@ -1,12 +1,15 @@
 package nl.astraeus.tba
 
 class MutableByteArrayHandler(
-  initialSize: Int = 1024,
-  buffer: SlicedByteArray = SlicedByteArray.wrap(ByteArray(initialSize), 0, initialSize),
-) : ByteArrayHandler(initialSize, buffer) {
+  buffer: SlicedByteArray
+) : ByteArrayHandler(buffer) {
 
-  constructor(buffer: ByteArray, range: IntRange = buffer.indices) : this(
-    buffer = SlicedByteArray.wrap(buffer, range.first, range.last - range.first)
+  constructor(
+    buffer: ByteArray,
+    offset: Int = 0,
+    length: Int = buffer.size
+  ) : this(
+    SlicedByteArray.wrap(buffer, offset, length)
   )
 
   operator fun set(index: Int, value: Byte) {
@@ -30,12 +33,11 @@ class MutableByteArrayHandler(
 }
 
 open class ByteArrayHandler(
-  size: Int = 1024,
-  var buffer: SlicedByteArray = SlicedByteArray.wrap(ByteArray(size), 0, size),
+  var buffer: SlicedByteArray
 ) {
 
   constructor(buffer: ByteArray, range: IntRange = buffer.indices) : this(
-    buffer = SlicedByteArray.wrap(buffer, range.first, range.last - range.first)
+    buffer = SlicedByteArray.wrap(buffer, range.first, range.last - range.first + 1)
   )
 
   operator fun get(index: Int): Byte {
@@ -70,7 +72,7 @@ open class ByteArrayHandler(
 
   fun slice(range: IntRange): ByteArrayHandler {
     return ByteArrayHandler(
-      buffer = SlicedByteArray(this.buffer.data, range.first, range.last - range.first)
+      buffer = SlicedByteArray(this.buffer.data, range.first, range.last - range.first + 1)
     )
   }
 

@@ -8,6 +8,8 @@ class SlicedByteArray(
   val size: Int
     get() = length
 
+  constructor(size: Int) : this(ByteArray(size), 0, size)
+
   operator fun get(index: Int): Byte {
     return data[offset + index]
   }
@@ -83,7 +85,7 @@ class SlicedByteArray(
   fun getClob(index: Int): String {
     val length = getInt(index)
     check(offset + index + length <= offset + this.length) { "Index out of bounds" }
-    val str = data.copyOfRange(offset + index + 4, offset + index + 4 + length).decodeToString()
+    val str = data.copyOfRange(offset + index + 4, offset + index + 4 + length + 1).decodeToString()
     return str
   }
 
