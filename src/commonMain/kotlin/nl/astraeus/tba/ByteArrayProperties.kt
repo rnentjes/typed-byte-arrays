@@ -26,7 +26,7 @@ abstract class ByteArrayPropertyWithLength<T>(
       val type = thisRef.typeMap[name] ?: throw IllegalArgumentException(
         "Type $name not found in typemap in $thisRef"
       )
-      maxLength = type.size
+      maxLength = type.size - type.type.bytesUsedInternally
     }
     return maxLength!!
   }

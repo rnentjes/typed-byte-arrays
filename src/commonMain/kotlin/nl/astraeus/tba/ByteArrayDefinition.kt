@@ -10,10 +10,9 @@ enum class DataType(
   LONG(8),
   FLOAT(4),
   DOUBLE(8),
-  STRING(-1, 2), // max length 65535
-  CLOB(-1, 4), // max length 2^32-1
+  STRING(-1, 2),
+  CLOB(-1, 4),
   BLOB(-1, 4),
-  //SLICE(-1, 4) // max length 2^32-1
   ;
 }
 

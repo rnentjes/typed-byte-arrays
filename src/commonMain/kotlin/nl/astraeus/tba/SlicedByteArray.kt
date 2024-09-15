@@ -1,7 +1,5 @@
 package nl.astraeus.tba
 
-import kotlin.math.min
-
 class SlicedByteArray(
   val data: ByteArray,
   val offset: Int,
