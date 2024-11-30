@@ -16,22 +16,6 @@ abstract class ByteArrayProperty<T>(
   }
 }
 
-abstract class ByteArrayPropertyWithLength<T>(
-  name: String
-) : ByteArrayProperty<T>(name) {
-  var maxLength: Int? = null
-
-  protected fun getMaxLength(thisRef: TypedByteArray): Int {
-    if (maxLength == null) {
-      val type = thisRef.typeMap[name] ?: throw IllegalArgumentException(
-        "Type $name not found in typemap in $thisRef"
-      )
-      maxLength = type.size - type.type.bytesUsedInternally
-    }
-    return maxLength!!
-  }
-}
-
 class BooleanProperty(
   name: String
 ) : ByteArrayProperty<Boolean>(name) {
@@ -118,20 +102,20 @@ class DoubleProperty(
 
 class StringProperty(
   name: String,
-) : ByteArrayPropertyWithLength<String>(name) {
+) : ByteArrayProperty<String>(name) {
 
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): String {
     return thisRef.data.getString(getIndex(thisRef))
   }
 
   override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: String) {
-    thisRef.data.setString(getIndex(thisRef), value, getMaxLength(thisRef))
+    thisRef.data.setString(getIndex(thisRef), value)
   }
 }
 
 class CachedStringProperty(
   name: String,
-) : ByteArrayPropertyWithLength<String>(name) {
+) : ByteArrayProperty<String>(name) {
   var cachedValue: String? = null
 
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): String {
@@ -142,33 +126,33 @@ class CachedStringProperty(
   }
 
   override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: String) {
-    thisRef.data.setString(getIndex(thisRef), value, getMaxLength(thisRef))
+    thisRef.data.setString(getIndex(thisRef), value)
     cachedValue = value
   }
 }
 
 class ClobProperty(
   name: String
-) : ByteArrayPropertyWithLength<String>(name) {
+) : ByteArrayProperty<String>(name) {
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): String {
     return thisRef.data.getClob(getIndex(thisRef))
   }
 
   override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: String) {
-    thisRef.data.setClob(getIndex(thisRef), value, getMaxLength(thisRef))
+    thisRef.data.setClob(getIndex(thisRef), value)
   }
 }
 
 class BlobProperty(
   name: String
-) : ByteArrayPropertyWithLength<SlicedByteArray>(name) {
+) : ByteArrayProperty<SlicedByteArray>(name) {
   override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): SlicedByteArray {
-    val result = thisRef.data.getBlob(getIndex(thisRef), getMaxLength(thisRef))
+    val result = thisRef.data.getBlob(getIndex(thisRef))
     return result
   }
 
   override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: SlicedByteArray) {
-    thisRef.data.setBlob(getIndex(thisRef), value, getMaxLength(thisRef))
+    thisRef.data.setBlob(getIndex(thisRef), value)
   }
 }
 

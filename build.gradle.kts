@@ -1,23 +1,21 @@
 plugins {
-    kotlin("multiplatform") version "2.0.20"
+    kotlin("multiplatform") version "2.1.0"
     `maven-publish`
     signing
     id("org.jetbrains.dokka") version "1.5.31"
 }
 
 group = "nl.astraeus"
-version = "0.1.1-SNAPSHOT"
+version = "0.2.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
 }
 
 kotlin {
-    jvm {
-        withJava()
-    }
+    jvm()
     js {
-        browser {}
+        browser()
     }
 
     sourceSets {
@@ -113,76 +111,6 @@ signing {
     sign(publishing.publications)
 }
 
-tasks.named<Task>("publishJsPublicationToMavenLocal") {
-    dependsOn(tasks.named<Task>("signJvmPublication"))
-}
-
-tasks.named<Task>("publishJvmPublicationToMavenLocal") {
-    dependsOn(tasks.named<Task>("signJsPublication"))
-}
-
-tasks.named<Task>("publishJvmPublicationToMavenLocal") {
-    dependsOn(tasks.named<Task>("signKotlinMultiplatformPublication"))
-}
-
-tasks.named<Task>("publishJsPublicationToMavenLocal") {
-    dependsOn(tasks.named<Task>("signKotlinMultiplatformPublication"))
-}
-
-tasks.named<Task>("publishKotlinMultiplatformPublicationToMavenLocal") {
-    dependsOn(tasks.named<Task>("signJvmPublication"))
-}
-
-tasks.named<Task>("publishKotlinMultiplatformPublicationToMavenLocal") {
-    dependsOn(tasks.named<Task>("signJsPublication"))
-}
-
-
-tasks.named<Task>("publishJsPublicationToMavenLocalRepository") {
-    dependsOn(tasks.named<Task>("signJvmPublication"))
-}
-
-tasks.named<Task>("publishJvmPublicationToMavenLocalRepository") {
-    dependsOn(tasks.named<Task>("signJsPublication"))
-}
-
-tasks.named<Task>("publishJvmPublicationToMavenLocalRepository") {
-    dependsOn(tasks.named<Task>("signKotlinMultiplatformPublication"))
-}
-
-tasks.named<Task>("publishJsPublicationToMavenLocalRepository") {
-    dependsOn(tasks.named<Task>("signKotlinMultiplatformPublication"))
-}
-
-tasks.named<Task>("publishKotlinMultiplatformPublicationToMavenLocalRepository") {
-    dependsOn(tasks.named<Task>("signJvmPublication"))
-}
-
-tasks.named<Task>("publishKotlinMultiplatformPublicationToMavenLocalRepository") {
-    dependsOn(tasks.named<Task>("signJsPublication"))
-}
-
-
-tasks.named<Task>("publishJsPublicationToGiteaRepository") {
-    dependsOn(tasks.named<Task>("signJvmPublication"))
-}
-
-tasks.named<Task>("publishJvmPublicationToGiteaRepository") {
-    dependsOn(tasks.named<Task>("signJsPublication"))
-}
-
-tasks.named<Task>("publishJvmPublicationToGiteaRepository") {
-    dependsOn(tasks.named<Task>("signKotlinMultiplatformPublication"))
-}
-
-tasks.named<Task>("publishJsPublicationToGiteaRepository") {
-    dependsOn(tasks.named<Task>("signKotlinMultiplatformPublication"))
-}
-
-tasks.named<Task>("publishKotlinMultiplatformPublicationToGiteaRepository") {
-    dependsOn(tasks.named<Task>("signJvmPublication"))
-}
-
-tasks.named<Task>("publishKotlinMultiplatformPublicationToGiteaRepository") {
-    dependsOn(tasks.named<Task>("signJsPublication"))
+tasks.withType<PublishToMavenRepository> {
+    dependsOn(tasks.withType<Sign>())
 }

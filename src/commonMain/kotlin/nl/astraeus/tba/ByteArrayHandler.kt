@@ -25,11 +25,22 @@ class MutableByteArrayHandler(
   fun setFloat(index: Int, value: Float) = buffer.setFloat(index, value)
   fun setDouble(index: Int, value: Double) = buffer.setDouble(index, value)
 
-  fun setString(index: Int, value: String, maxLength: Int) = buffer.setString(index, value, maxLength)
+  fun setString(index: Int, value: String) {
+    val bytes = value.encodeToByteArray()
+    buffer.setShort(index, bytes.size.toShort())
+    buffer.setBlob(index + 2, SlicedByteArray.wrap(bytes))
+  }
 
-  fun setClob(index: Int, value: String, maxLength: Int) = buffer.setClob(index, value, maxLength)
+  fun setClob(index: Int, value: String) {
+    val bytes = value.encodeToByteArray()
+    buffer.setInt(index, bytes.size)
+    buffer.setBlob(index + 4, SlicedByteArray.wrap(bytes))
+  }
 
-  fun setBlob(index: Int, bytes: SlicedByteArray, maxLength: Int) = buffer.setBlob(index, bytes, maxLength)
+  fun setBlob(index: Int, bytes: SlicedByteArray) {
+    buffer.setInt(index, bytes.length)
+    buffer.setBlob(index + 4, bytes)
+  }
 }
 
 open class ByteArrayHandler(
@@ -64,11 +75,22 @@ open class ByteArrayHandler(
   fun getFloat(index: Int): Float = buffer.getFloat(index)
   fun getDouble(index: Int): Double = buffer.getDouble(index)
 
-  fun getString(index: Int) = buffer.getString(index)
+  fun getString(index: Int): String {
+    val length = buffer.getShort(index)
+    val bytes = buffer.getBlob(index + 2, length.toInt())
+    return bytes.decodeToString()
+  }
 
-  fun getClob(index: Int): String = buffer.getClob(index)
+  fun getClob(index: Int): String {
+    val length = buffer.getInt(index)
+    val bytes = buffer.getBlob(index + 4, length.toInt())
+    return bytes.decodeToString()
+  }
 
-  fun getBlob(index: Int, length: Int): SlicedByteArray = buffer.getBlob(index, length)
+  fun getBlob(index: Int): SlicedByteArray {
+    val length = buffer.getInt(index)
+    return buffer.getBlob(index + 4, length)
+  }
 
   fun slice(range: IntRange): ByteArrayHandler {
     return ByteArrayHandler(

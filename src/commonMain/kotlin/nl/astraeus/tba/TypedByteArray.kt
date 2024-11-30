@@ -10,6 +10,10 @@ open class TypedByteArray(
   val indexMap = mutableMapOf<String, Int>()
 
   init {
+    check(definition.size <= data.buffer.length) {
+      "Size of data can not be smaller then size of definition"
+    }
+
     var index = 0
     for (type in definition.types) {
       check (!typeMap.containsKey(type.name)) { "Duplicate type name ${type.name}" }

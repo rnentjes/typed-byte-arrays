@@ -49,4 +49,11 @@ class TypedByteArrayTest {
     assertEquals(42.toByte(), person2.age)
     assertEquals(180.toShort(), person2.length)
   }
+
+  @Test
+  fun testByteArrayToBig() {
+    val bytes: ByteArray = ByteArray(1000)
+
+    val person = Person(bytes)
+  }
 }

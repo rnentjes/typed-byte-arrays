@@ -82,17 +82,10 @@ class SlicedByteArray(
   fun setDouble(index: Int, value: Double) = setLong(index, value.toRawBits())
   fun getDouble(index: Int): Double = Double.fromBits(getLong(index))
 
-  fun getClob(index: Int): String {
-    val length = getInt(index)
-    check(offset + index + length <= offset + this.length) { "Index out of bounds" }
-    val str = data.copyOfRange(offset + index + 4, offset + index + 4 + length + 1).decodeToString()
-    return str
-  }
-
   fun getBlob(index: Int,  length: Int): SlicedByteArray {
     check(index + length <= this.length) { "Index out of bounds ($index, $length, ${this.length}" }
 
-    val str = SlicedByteArray(data, offset + index + 4, length)
+    val str = SlicedByteArray(data, offset + index, length)
     return str
   }
 
@@ -114,54 +107,19 @@ class SlicedByteArray(
 
   fun toByteArray(): ByteArray = data.copyOfRange(offset, offset + length)
 
-  fun getString(index: Int): String {
-    val length = getShort(offset + index)
-    val str = data.decodeToString(offset + index + 2, offset + index + 2 + length.toInt())
-    return str
-  }
-
-  fun getString(start: Int, length: Int): String = data.decodeToString(offset + start, offset + start + length)
-
-  fun setString(index: Int, value: String, maxLength: Int) {
-    val bytes = value.encodeToByteArray()
-    if (bytes.size > maxLength) {
-      throw IllegalArgumentException("String is too long")
-    }
-    this.setShort(offset + index, bytes.size.toShort())
-    bytes.copyInto(data, offset + index + 2)
-    data.fill(
-      0,
-      offset + index + 2 + bytes.size,
-      offset + index + maxLength
-    )
-  }
-
-  fun setClob(index: Int, value: String, maxLength: Int) {
-    val bytes = value.encodeToByteArray()
-    if (offset + index + bytes.size + 4 > maxLength) {
-      throw IllegalArgumentException("String is too long")
-    }
-    this.setInt(offset + index, bytes.size)
-    bytes.copyInto(data, offset + index + 4)
-    data.fill(
-      0,
-      offset + index + 4 + bytes.size,
-      offset + index + maxLength
-    )
-  }
-
-  fun setBlob(index: Int, bytes: SlicedByteArray, maxLength: Int) {
-    if (bytes.size > maxLength) {
+  fun setBlob(index: Int, bytes: SlicedByteArray) {
+    if (index + bytes.size > length) {
       throw IllegalArgumentException("Blob is too long")
     }
-    this.setInt(offset + index, bytes.size)
-    bytes.copyInto(data, offset + index + 4, bytes.size)
+    bytes.copyInto(data, offset + index, bytes.size)
     data.fill(
       0,
-      offset + index + 4 + bytes.size,
-      offset + index + maxLength
+      offset + index + bytes.size,
+      offset + length
     )
   }
+
+  fun decodeToString(): String = data.decodeToString(offset, offset + length)
 
   companion object {
     fun wrap(
