@@ -51,7 +51,7 @@ class ExtendedByteArrayDefinition {
 
   @Test
   fun testSimpleTypedByteArray() {
-    val exception = assertFailsWith(IllegalArgumentException::class) {
+    val exception = assertFailsWith(IllegalStateException::class) {
       PersonMessage(
         12,
         123,

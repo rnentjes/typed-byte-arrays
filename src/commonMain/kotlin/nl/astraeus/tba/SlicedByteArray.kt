@@ -19,20 +19,20 @@ class SlicedByteArray(
   }
 
   fun setShort(index: Int, value: Short) {
-    check(offset + index + 1 < offset + length) { "Index out of bounds" }
+    check(offset + index + 1 <= offset + length) { "Index out of bounds" }
 
     data[offset + index] = (value.toInt() shr 8).toByte()
     data[offset + index + 1] = value.toByte()
   }
 
   fun getShort(index: Int): Short {
-    check(offset + index + 1 < offset + length) { "Index out of bounds, ${offset + index + 1} > ${offset + length} ($offset, $index, $length)" }
+    check(offset + index + 1 <= offset + length) { "Index out of bounds, ${offset + index + 1} > ${offset + length} ($offset, $index, $length)" }
 
     return ((data[offset + index].toInt() shl 8) or (data[offset + index + 1].toInt() and 0xff)).toShort()
   }
 
   fun setInt(index: Int, value: Int) {
-    check(offset + index + 3 < offset + length) { "Index out of bounds" }
+    check(offset + index + 3 <= offset + length) { "Index out of bounds" }
 
     data[offset + index] = ((value shr 24) and 0xff).toByte()
     data[offset + index + 1] = ((value shr 16) and 0xff).toByte()
@@ -41,7 +41,7 @@ class SlicedByteArray(
   }
 
   fun getInt(index: Int): Int {
-    check(offset + index + 3 < offset + length) { "Index out of bounds" }
+    check(offset + index + 3 <= offset + length) { "Index out of bounds" }
     return (
         (data[offset + index].toInt() shl 24) or
             ((data[offset + index+1].toInt() shl 16) and 0xff0000) or
@@ -51,7 +51,7 @@ class SlicedByteArray(
   }
 
   fun setLong(index: Int, value: Long) {
-    check(offset + index + 7 < offset + length) { "Index out of bounds" }
+    check(offset + index + 7 <= offset + length) { "Index out of bounds" }
     data[offset + index] = ((value shr 56) and 0xff).toByte()
     data[offset + index + 1] = ((value shr 48) and 0xff).toByte()
     data[offset + index + 2] = ((value shr 40) and 0xff).toByte()
@@ -63,7 +63,7 @@ class SlicedByteArray(
   }
 
   fun getLong(index: Int): Long {
-    check(offset + index + 7 < offset + length) { "Index out of bounds" }
+    check(offset + index + 7 <= offset + length) { "Index out of bounds" }
     return (
         (data[offset + index].toLong() shl 56) or
             ((data[offset + index+1].toLong() and 0xff) shl 48) or
@@ -107,15 +107,15 @@ class SlicedByteArray(
 
   fun toByteArray(): ByteArray = data.copyOfRange(offset, offset + length)
 
-  fun setBlob(index: Int, bytes: SlicedByteArray) {
-    if (index + bytes.size > length) {
+  fun setBlob(index: Int, bytes: SlicedByteArray, blobLength: Int) {
+    if (bytes.size > blobLength) {
       throw IllegalArgumentException("Blob is too long")
     }
     bytes.copyInto(data, offset + index, bytes.size)
     data.fill(
       0,
       offset + index + bytes.size,
-      offset + length
+      offset + index + blobLength
     )
   }
 

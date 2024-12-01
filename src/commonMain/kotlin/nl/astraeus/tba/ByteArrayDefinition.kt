@@ -12,7 +12,7 @@ enum class DataType(
   DOUBLE(8),
   STRING(-1, 2),
   CLOB(-1, 4),
-  BLOB(-1, 4),
+  BLOB(-2, 0),
   ;
 }
 
