@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "nl.astraeus"
-version = "0.2.2-SNAPSHOT"
+version = "0.2.2"
 
 repositories {
     mavenCentral()
@@ -66,7 +66,19 @@ publishing {
             name = "gitea"
             setUrl("https://gitea.astraeus.nl/api/packages/rnentjes/maven")
 
-            credentials() {
+            credentials {
+                val giteaUsername: String? by project
+                val giteaPassword: String? by project
+
+                username = giteaUsername
+                password = giteaPassword
+            }
+        }
+        maven {
+            name = "gitea8443"
+            setUrl("https://gitea.astraeus.nl:8443/api/packages/rnentjes/maven")
+
+            credentials {
                 val giteaUsername: String? by project
                 val giteaPassword: String? by project
 
