@@ -1,18 +1,19 @@
 plugins {
-    kotlin("multiplatform") version "2.1.0"
+    kotlin("multiplatform") version "2.0.21"
     `maven-publish`
     signing
     id("org.jetbrains.dokka") version "1.5.31"
 }
 
 group = "nl.astraeus"
-version = "0.2.2"
+version = "0.2.4"
 
 repositories {
     mavenCentral()
 }
 
 kotlin {
+    //explicitApi()
     jvm()
     js {
         browser()
@@ -61,7 +62,6 @@ val javadocJar by tasks.registering(Jar::class) {
 
 publishing {
     repositories {
-        mavenLocal()
         maven {
             name = "gitea"
             setUrl("https://gitea.astraeus.nl/api/packages/rnentjes/maven")
