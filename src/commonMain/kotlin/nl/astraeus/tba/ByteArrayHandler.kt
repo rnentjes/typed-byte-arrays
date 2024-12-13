@@ -1,50 +1,5 @@
 package nl.astraeus.tba
 
-class MutableByteArrayHandler(
-  buffer: SlicedByteArray
-) : ByteArrayHandler(buffer) {
-
-  constructor(
-    buffer: ByteArray,
-    offset: Int = 0,
-    length: Int = buffer.size
-  ) : this(
-    SlicedByteArray.wrap(buffer, offset, length)
-  )
-
-  operator fun set(index: Int, value: Byte) {
-    buffer[index] = value
-  }
-
-  fun setShort(index: Int, value: Short) = buffer.setShort(index, value)
-
-  fun setInt(index: Int, value: Int) = buffer.setInt(index, value)
-
-  fun setLong(index: Int, value: Long) = buffer.setLong(index, value)
-
-  fun setFloat(index: Int, value: Float) = buffer.setFloat(index, value)
-  fun setDouble(index: Int, value: Double) = buffer.setDouble(index, value)
-
-  fun setString(index: Int, value: String, maxLength: Int) {
-    val bytes = value.encodeToByteArray()
-    check(bytes.size + 2 <= maxLength) { "String is too long" }
-    buffer.setShort(index, bytes.size.toShort())
-    buffer.setBlob(index + 2, SlicedByteArray.wrap(bytes), maxLength - 2)
-  }
-
-  fun setClob(index: Int, value: String, maxLength: Int) {
-    val bytes = value.encodeToByteArray()
-    check(bytes.size + 4 <= maxLength) { "Clob is too long" }
-    buffer.setInt(index, bytes.size)
-    buffer.setBlob(index + 4, SlicedByteArray.wrap(bytes), maxLength - 4)
-  }
-
-  fun setBlob(index: Int, bytes: SlicedByteArray, maxLength: Int) {
-    check(bytes.size <= maxLength) { "Blob is too long" }
-    buffer.setBlob(index, bytes, maxLength)
-  }
-}
-
 open class ByteArrayHandler(
   var buffer: SlicedByteArray
 ) {
@@ -103,3 +58,49 @@ open class ByteArrayHandler(
     return MutableByteArrayHandler(buffer = SlicedByteArray(buffer.data, 0, buffer.data.size))
   }
 }
+
+class MutableByteArrayHandler(
+  buffer: SlicedByteArray
+) : ByteArrayHandler(buffer) {
+
+  constructor(
+    buffer: ByteArray,
+    offset: Int = 0,
+    length: Int = buffer.size
+  ) : this(
+    SlicedByteArray.wrap(buffer, offset, length)
+  )
+
+  operator fun set(index: Int, value: Byte) {
+    buffer[index] = value
+  }
+
+  fun setShort(index: Int, value: Short) = buffer.setShort(index, value)
+
+  fun setInt(index: Int, value: Int) = buffer.setInt(index, value)
+
+  fun setLong(index: Int, value: Long) = buffer.setLong(index, value)
+
+  fun setFloat(index: Int, value: Float) = buffer.setFloat(index, value)
+  fun setDouble(index: Int, value: Double) = buffer.setDouble(index, value)
+
+  fun setString(index: Int, value: String, maxLength: Int) {
+    val bytes = value.encodeToByteArray()
+    check(bytes.size + 2 <= maxLength) { "String is too long" }
+    buffer.setShort(index, bytes.size.toShort())
+    buffer.setBlob(index + 2, SlicedByteArray.wrap(bytes), maxLength - 2)
+  }
+
+  fun setClob(index: Int, value: String, maxLength: Int) {
+    val bytes = value.encodeToByteArray()
+    check(bytes.size + 4 <= maxLength) { "Clob is too long" }
+    buffer.setInt(index, bytes.size)
+    buffer.setBlob(index + 4, SlicedByteArray.wrap(bytes), maxLength - 4)
+  }
+
+  fun setBlob(index: Int, bytes: SlicedByteArray, maxLength: Int) {
+    check(bytes.size <= maxLength) { "Blob is too long" }
+    buffer.setBlob(index, bytes, maxLength)
+  }
+}
+
