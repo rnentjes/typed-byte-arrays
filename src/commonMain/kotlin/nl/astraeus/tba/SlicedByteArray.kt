@@ -8,6 +8,8 @@ class SlicedByteArray(
   val size: Int
     get() = length
 
+  constructor(array: ByteArray) : this(array, 0, array.size)
+
   constructor(size: Int) : this(ByteArray(size), 0, size)
 
   operator fun get(index: Int): Byte {
