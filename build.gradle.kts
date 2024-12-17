@@ -6,10 +6,13 @@ plugins {
 }
 
 group = "nl.astraeus"
-version = "0.2.6"
+version = "0.2.8"
 
 repositories {
     mavenCentral()
+    maven {
+        url = uri("https://gitea.astraeus.nl:8443/api/packages/rnentjes/maven")
+    }
 }
 
 kotlin {
