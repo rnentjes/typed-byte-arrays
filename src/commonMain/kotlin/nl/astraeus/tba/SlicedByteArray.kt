@@ -6,7 +6,7 @@ class SlicedByteArray(
   val length: Int
 ) {
   val size: Int
-    get() = length - offset
+    get() = length
 
   constructor(array: ByteArray) : this(array, 0, array.size)
 
