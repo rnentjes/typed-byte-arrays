@@ -1,12 +1,12 @@
 plugins {
-    kotlin("multiplatform") version "2.0.21"
+    kotlin("multiplatform") version "2.1.0"
     `maven-publish`
     signing
     id("org.jetbrains.dokka") version "1.5.31"
 }
 
 group = "nl.astraeus"
-version = "0.2.9"
+version = "0.2.10"
 
 repositories {
     mavenCentral()
