@@ -46,4 +46,3 @@ When such a type is updated, for example we update a string with a shorter strin
 
 Strings are stored as UTF-8 bytes, there is also a CachedStringProperty which will keep a copy of the string so it isn't converted to a 
 native string every time it's accessed.
-

@@ -1,5 +1,5 @@
 plugins {
-    kotlin("multiplatform") version "2.1.0"
+    kotlin("multiplatform") version "2.1.20"
     `maven-publish`
     signing
     id("org.jetbrains.dokka") version "1.5.31"
