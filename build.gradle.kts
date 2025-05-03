@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "nl.astraeus"
-version = "0.2.11"
+version = "0.2.12-SNAPSHOT"
 
 repositories {
     mavenCentral()
