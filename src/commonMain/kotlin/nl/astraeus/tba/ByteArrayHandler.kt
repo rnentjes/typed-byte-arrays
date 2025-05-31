@@ -14,23 +14,18 @@ open class ByteArrayHandler(
 
   fun getShort(index: Int) = buffer.getShort(index)
 
-  fun getInt(index: Int) = buffer.getInt(index)
+  fun getShortLE(index: Int) = buffer.getShortLE(index)
 
-  fun getLong(index: Int): Long {
-    return (
-      (buffer[index].toLong() shl 56) or
-        ((buffer[index+1].toLong() and 0xff) shl 48) or
-        ((buffer[index+2].toLong() and 0xff) shl 40) or
-        ((buffer[index+3].toLong() and 0xff) shl 32) or
-        ((buffer[index+4].toLong() and 0xff) shl 24) or
-        ((buffer[index+5].toLong() and 0xff) shl 16) or
-        ((buffer[index+6].toLong() and 0xff) shl 8) or
-        (buffer[index+7].toLong() and 0xff)
-      )
-  }
+  fun getInt(index: Int) = buffer.getInt(index)
+  fun getIntLE(index: Int) = buffer.getIntLE(index)
+
+  fun getLong(index: Int) = buffer.getLong(index)
+  fun getLongLE(index: Int) = buffer.getLongLE(index)
 
   fun getFloat(index: Int): Float = buffer.getFloat(index)
+  fun getFloatLE(index: Int): Float = buffer.getFloatLE(index)
   fun getDouble(index: Int): Double = buffer.getDouble(index)
+  fun getDoubleLE(index: Int): Double = buffer.getDoubleLE(index)
 
   fun getString(index: Int): String {
     val length = buffer.getShort(index)
@@ -76,13 +71,18 @@ class MutableByteArrayHandler(
   }
 
   fun setShort(index: Int, value: Short) = buffer.setShort(index, value)
+  fun setShortLE(index: Int, value: Short) = buffer.setShortLE(index, value)
 
   fun setInt(index: Int, value: Int) = buffer.setInt(index, value)
+  fun setIntLE(index: Int, value: Int) = buffer.setIntLE(index, value)
 
   fun setLong(index: Int, value: Long) = buffer.setLong(index, value)
+  fun setLongLE(index: Int, value: Long) = buffer.setLongLE(index, value)
 
   fun setFloat(index: Int, value: Float) = buffer.setFloat(index, value)
+  fun setFloatLE(index: Int, value: Float) = buffer.setFloatLE(index, value)
   fun setDouble(index: Int, value: Double) = buffer.setDouble(index, value)
+  fun setDoubleLE(index: Int, value: Double) = buffer.setDoubleLE(index, value)
 
   fun setString(index: Int, value: String, maxLength: Int) {
     val bytes = value.encodeToByteArray()

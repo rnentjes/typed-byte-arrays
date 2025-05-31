@@ -21,13 +21,13 @@ class TestCachedString {
     val cachedPerson = PersonCached()
     val notCachedPerson = PersonNotCached()
 
-    cachedPerson.name = "A Longer Longer Longer Longer Longer Test"
-    notCachedPerson.name = "A Longer Longer Longer Longer Longer Test"
+    cachedPerson.name = "A Longer Longer Longer Longer Longer 長い 長い 長い 更长 更长 更长 Test"
+    notCachedPerson.name = "A Longer Longer Longer Longer Longer 長い 長い 長い 更长 更长 更长 Test"
 
     var total = 0
     repeat(10000000) {
-      total += cachedPerson.name.hashCode()
-      total += notCachedPerson.name.hashCode()
+      total += cachedPerson.name.length
+      total += notCachedPerson.name.length
     }
 
     println("Total warmup: $total")
@@ -35,14 +35,14 @@ class TestCachedString {
     var start1 = System.nanoTime()
     var total1 = 0
     repeat(10000000) {
-      total1 += cachedPerson.name.hashCode()
+      total1 += cachedPerson.name.length
     }
     val stop1 = System.nanoTime()
 
     var start2 = System.nanoTime()
     var total2 = 0
     repeat(10000000) {
-      total2 += notCachedPerson.name.hashCode()
+      total2 += notCachedPerson.name.length
     }
     val stop2 = System.nanoTime()
 

@@ -64,7 +64,19 @@ class ShortProperty(
   }
 
   override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Short) {
-    thisRef.data.setShort(getIndex(thisRef), value)
+    return thisRef.data.setShort(getIndex(thisRef), value)
+  }
+}
+
+class ShortPropertyLE(
+  name: String
+) : ByteArrayProperty<Short>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Short {
+    return thisRef.data.getShortLE(getIndex(thisRef))
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Short) {
+    return thisRef.data.setShortLE(getIndex(thisRef), value)
   }
 }
 
@@ -80,6 +92,18 @@ class IntProperty(
   }
 }
 
+class IntPropertyLE(
+  name: String
+) : ByteArrayProperty<Int>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Int {
+    return thisRef.data.getIntLE(getIndex(thisRef))
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Int) {
+    thisRef.data.setIntLE(getIndex(thisRef), value)
+  }
+}
+
 class FloatProperty(
   name: String
 ) : ByteArrayProperty<Float>(name) {
@@ -89,6 +113,18 @@ class FloatProperty(
 
   override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Float) {
     thisRef.data.setFloat(getIndex(thisRef), value)
+  }
+}
+
+class FloatPropertyLE(
+  name: String
+) : ByteArrayProperty<Float>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Float {
+    return thisRef.data.getFloatLE(getIndex(thisRef))
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Float) {
+    thisRef.data.setFloatLE(getIndex(thisRef), value)
   }
 }
 
@@ -104,6 +140,18 @@ class LongProperty(
   }
 }
 
+class LongPropertyLE(
+  name: String
+) : ByteArrayProperty<Long>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Long {
+    return thisRef.data.getLongLE(getIndex(thisRef))
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Long) {
+    thisRef.data.setLongLE(getIndex(thisRef), value)
+  }
+}
+
 class DoubleProperty(
   name: String
 ) : ByteArrayProperty<Double>(name) {
@@ -113,6 +161,18 @@ class DoubleProperty(
 
   override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Double) {
     thisRef.data.setDouble(getIndex(thisRef), value)
+  }
+}
+
+class DoublePropertyLE(
+  name: String
+) : ByteArrayProperty<Double>(name) {
+  override fun getValue(thisRef: TypedByteArray, property: KProperty<*>): Double {
+    return thisRef.data.getDoubleLE(getIndex(thisRef))
+  }
+
+  override fun setValue(thisRef: TypedByteArray, property: KProperty<*>, value: Double) {
+    thisRef.data.setDoubleLE(getIndex(thisRef), value)
   }
 }
 
@@ -175,11 +235,31 @@ class BlobProperty(
 
 fun boolean(propertyName: String) = BooleanProperty(propertyName)
 fun byte(propertyName: String) = ByteProperty(propertyName)
-fun short(propertyName: String) = ShortProperty(propertyName)
-fun int(propertyName: String) = IntProperty(propertyName)
-fun long(propertyName: String) = LongProperty(propertyName)
-fun float(propertyName: String) = FloatProperty(propertyName)
-fun double(propertyName: String) = DoubleProperty(propertyName)
+fun short(propertyName: String, littleEndian: Boolean = false) = if (littleEndian) {
+  ShortPropertyLE(propertyName)
+} else {
+  ShortProperty(propertyName)
+}
+fun int(propertyName: String, littleEndian: Boolean = false) = if (littleEndian) {
+  IntPropertyLE(propertyName)
+} else {
+  IntProperty(propertyName)
+}
+fun long(propertyName: String, littleEndian: Boolean = false) = if (littleEndian) {
+  LongPropertyLE(propertyName)
+} else {
+  LongProperty(propertyName)
+}
+fun float(propertyName: String, littleEndian: Boolean = false) = if (littleEndian) {
+  FloatPropertyLE(propertyName)
+} else {
+  FloatProperty(propertyName)
+}
+fun double(propertyName: String, littleEndian: Boolean = false) = if (littleEndian) {
+  DoubleProperty(propertyName)
+} else {
+  DoublePropertyLE(propertyName)
+}
 fun string(propertyName: String) = StringProperty(propertyName)
 fun cachedString(propertyName: String) = CachedStringProperty(propertyName)
 fun clob(propertyName: String) = ClobProperty(propertyName)
