@@ -1,19 +1,19 @@
 import com.vanniktech.maven.publish.SonatypeHost
 
 plugins {
-    kotlin("multiplatform") version "2.1.20"
+    kotlin("multiplatform") version "2.1.21"
     signing
     id("org.jetbrains.dokka") version "2.0.0"
-    id("com.vanniktech.maven.publish") version "0.31.0"
+    id("com.vanniktech.maven.publish") version "0.32.0"
 }
 
 group = "nl.astraeus"
-version = "0.3.0-SNAPSHOT"
+version = "0.3.0"
 
 repositories {
     mavenCentral()
     maven {
-        url = uri("https://gitea.astraeus.nl:8443/api/packages/rnentjes/maven")
+        url = uri("https://gitea.astraeus.nl/api/packages/rnentjes/maven")
     }
     maven {
         name = "Sonatype Releases"
