@@ -185,6 +185,14 @@ class SlicedByteArray(
 
   fun decodeToString(): String = data.decodeToString(offset, offset + length)
 
+  fun slice(offset: Int, length: Int): SlicedByteArray {
+    check(offset >= 0) { "Offset must be non-negative" }
+    check(length >= 0) { "Length must be non-negative" }
+    check(offset + length <= this.length) { "Offset + length exceeds array bounds (offset: $offset, length: $length, array length: ${this.length})" }
+
+    return SlicedByteArray(data, this.offset + offset, length)
+  }
+
   companion object {
     fun wrap(
       data: ByteArray,
