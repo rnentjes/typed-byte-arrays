@@ -188,7 +188,7 @@ class SlicedByteArray(
   fun slice(offset: Int, length: Int): SlicedByteArray {
     check(offset >= 0) { "Offset must be non-negative" }
     check(length >= 0) { "Length must be non-negative" }
-    check(offset + length <= this.length) { "Offset + length exceeds array bounds (offset: $offset, length: $length, array length: ${this.length})" }
+    check(offset + length <= this.data.size) { "Offset + length exceeds array bounds (offset: $offset, length: $length, array length: ${this.data.size})" }
 
     return SlicedByteArray(data, this.offset + offset, length)
   }
